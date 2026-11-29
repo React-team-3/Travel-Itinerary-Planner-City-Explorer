@@ -26,11 +26,22 @@ model User {
   interests        String[] @default([])
   preferredCurrency String?
   travelStyle      String?
+  dateOfBirth        DateTime? @db.Date
+  gender             String?
+  address            String?
+  city               String?
+  country            String?
+  timezone           String?                // IANA name, e.g. "Africa/Cairo"
+  language           String    @default("English")
+  receiveInspiration Boolean   @default(true)
+  passwordChangedAt  DateTime?              // access tokens issued before this are rejected
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   trips Trip[]
   favorites Favorite[]
   notifications Notification[]
+  passwordResets PasswordReset[]
+  refreshTokens  RefreshToken[]
 }
 
 model Trip {
@@ -103,6 +114,42 @@ model Notification {
   userId    String   @db.Uuid
   createdAt DateTime @default(now())
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Opaque refresh tokens (only the SHA-256 hash is stored). One "family" per login.
+model RefreshToken {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @db.Uuid
+  tokenHash    String    @unique
+  familyId     String    @db.Uuid
+  rememberMe   Boolean   @default(false)
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  replacedById String?   @db.Uuid
+  lastUsedAt   DateTime?
+  userAgent    String?
+  createdAt    DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+}
+
+// One-time password-reset codes (HMAC-SHA256 with a server-side secret, never the code itself).
+model PasswordReset {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @db.Uuid
+  codeHash      String
+  expiresAt     DateTime
+  attempts      Int       @default(0)
+  usedAt        DateTime?
+  invalidatedAt DateTime?
+  createdAt     DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 

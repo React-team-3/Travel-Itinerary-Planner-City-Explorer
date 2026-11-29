@@ -1,40 +1,47 @@
-
 import "dotenv/config";
-import express from "express";
-import cors from "cors";
-import prisma from "./config/prisma.js";
+import { loadEnv, EnvError } from "./config/env.js";
+import { assertUtcProcess } from "./utils/time.js";
+import { createApp } from "./app.js";
+import { createEmailProvider } from "./providers/email/index.js";
+import { createStorageProvider } from "./providers/storage/index.js";
 
-const app = express();
+async function main() {
+  assertUtcProcess();
+  const env = loadEnv(process.env);
 
-app.use(cors());
-app.use(express.json());
+  // Imported after env validation so a missing DATABASE_URL is reported by
+  // loadEnv (with all other problems) rather than by prisma.js.
+  const { default: prisma } = await import("./config/prisma.js");
 
-// Backend health check
-app.get("/", (req, res) => {
-  res.send("TripCraft Backend is running!");
-});
+  const emailProvider = createEmailProvider({ driver: env.EMAIL_DRIVER, nodeEnv: env.NODE_ENV });
+  const storage = createStorageProvider({
+    driver: env.STORAGE_DRIVER,
+    uploadDir: env.UPLOAD_DIR,
+    nodeEnv: env.NODE_ENV,
+  });
 
-// Database connection test
-app.get("/api/health/db", async (req, res) => {
-  try {
-    await prisma.$queryRaw`SELECT 1`;
+  const app = createApp({ env, prisma, emailProvider, storage });
+  const server = app.listen(env.PORT, () => {
+    console.log(`Server is running on port ${env.PORT}`);
+  });
 
-    res.status(200).json({
-      success: true,
-      message: "Database connected successfully",
+  let shuttingDown = false;
+  const shutdown = (signal) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.log(`${signal} received, shutting down...`);
+    server.close(async () => {
+      await prisma.$disconnect();
+      process.exit(0);
     });
-  } catch (error) {
-    console.error("Database connection failed:", error);
+    setTimeout(() => process.exit(1), 10_000).unref();
+  };
+  process.on("SIGINT", () => shutdown("SIGINT"));
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+}
 
-    res.status(500).json({
-      success: false,
-      message: "Database connection failed",
-    });
-  }
-});
-
-const PORT = process.env.PORT || 5000;
-
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
+main().catch((err) => {
+  if (err instanceof EnvError || err.code === "NOT_UTC") console.error(err.message);
+  else console.error("Failed to start the server:", err);
+  process.exit(1);
 });
