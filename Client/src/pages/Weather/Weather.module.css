@@ -1,3 +1,150 @@
-.Weather {
-  padding: 0;
+.page {
+  padding: 28px;
+  min-height: 100%;
+  background: #F7F3ED;
+  border-radius: 24px;
+}
+
+.filters {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.dropdown {
+  position: relative;
+}
+
+.dropdownButton {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 200px;
+  padding: 10px 14px;
+  background: #FFFFFF;
+  border: 1px solid #EEE7DC;
+  border-radius: 12px;
+  color: #262522;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.dropdownButton:hover {
+  border-color: #E26D4E;
+}
+
+.dropdownButton span {
+  flex: 1;
+  text-align: left;
+}
+
+.dropdownButton i {
+  color: #8B857C;
+}
+
+.dropdownList {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 100%;
+  padding: 6px;
+  background: #FFFFFF;
+  border: 1px solid #EEE7DC;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+  z-index: 100;
+}
+
+.dropdownItem {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: #262522;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dropdownItem:hover {
+  background: #FAF7F2;
+}
+
+.dropdownActive,
+.dropdownActive:hover {
+  background: #FBE9E3;
+  color: #E26D4E;
+  font-weight: 600;
+}
+
+.title {
+  margin: 0;
+  color: #262522;
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.subtitle {
+  margin: 4px 0 20px;
+  color: #8B857C;
+}
+
+.box {
+  margin-top: 18px;
+  padding: 20px;
+  background: #FFFFFF;
+  border: 1px solid #EEE7DC;
+  border-radius: 20px;
+}
+
+.boxTitle {
+  margin: 0;
+  color: #262522;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.boxSubtitle {
+  margin: 4px 0 0;
+  color: #8B857C;
+  font-size: 13px;
+}
+
+.forecast {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.alternatives {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.goodWeather {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #FFF8EC;
+}
+
+.goodWeather > i {
+  color: #F2A93B;
+  font-size: 32px;
+}
+
+@media (max-width: 900px) {
+  .forecast {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .alternatives {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }

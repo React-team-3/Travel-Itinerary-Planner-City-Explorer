@@ -1,0 +1,15 @@
+export const mockPlaceDetails = {
+  1: { wiki: 'Eiffel_Tower', description: 'Iconic iron tower with amazing views over Paris.' },
+  2: { wiki: 'Bateaux_Mouches', description: 'Relaxing boat ride past famous bridges and monuments.' },
+  3: { wiki: 'Louvre', description: 'The biggest art museum in the world, home of the Mona Lisa.' },
+  4: { wiki: 'Montmartre', description: 'Hilltop artists area with the white Sacre-Coeur church.' },
+  5: { wiki: 'Blue_Hole_(Red_Sea)', description: 'Famous deep sinkhole and one of the best snorkeling spots.' },
+  6: { wiki: 'Dahab', description: 'Beach cafes around the lighthouse.' },
+  7: { wiki: 'Mount_Sinai', description: 'Jeep ride into the mountains with a desert sunset.' },
+  8: { wiki: 'Hagia_Sophia', description: 'Old Byzantine church with a giant dome.' },
+  9: { wiki: 'Grand_Bazaar,_Istanbul', description: 'One of the oldest covered markets in the world.' },
+  10: { wiki: 'Bosphorus', description: 'Boat trip between Europe and Asia.' },
+  11: { wiki: 'Fira', description: 'White streets full of shops and cafes.' },
+  12: { wiki: 'Oia,_Greece', description: 'The most famous sunset spot on the island.' },
+  13: { wiki: 'Red_Beach_(Santorini)', description: 'Beach with red volcanic cliffs.' },
+}
