@@ -1,0 +1,47 @@
+.sid{
+    width: 250px;
+    background-color:#0F3D2A ;
+    color: aliceblue;
+    padding: 20px 15px;
+    display: flex;
+    flex-direction: column;
+    top: 0;
+    overflow-y: auto;
+    transition: width 0.3s, padding 0.3s;
+    flex-shrink: 0;
+}
+.logo{
+    margin: 20px 10px;
+    font-size: 30px;
+    font-weight: 600;
+    font-style: italic;
+    white-space: nowrap;
+}
+.menu{
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.link{
+    color: aliceblue;
+    text-decoration: none;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 15px;
+    border-radius: 10px;
+    white-space: nowrap;
+}
+.sid.close{
+    width: 0;
+    padding: 0;
+}
+.img{
+    width: 35px;
+    object-fit: contain;
+}
+.bran{
+  display: flex;
+  align-items: center;
+  gap: -2px;
+}
