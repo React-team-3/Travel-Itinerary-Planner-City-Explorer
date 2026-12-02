@@ -1,3 +1,110 @@
 .Welcome {
-  padding: 0;
+  min-height: 100vh;
+  background-image:  url('../../assets/images/BG.jpeg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  color: white;
+}
+.navbar {
+  padding-top: 25px;
+}
+.navbar h3 {
+  font-weight: 600;
+  margin: 0;
+}
+.hero {
+  min-height: 65vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 30px 20px;
+}
+.hero span {
+  font-size: 13px;
+  letter-spacing: 2px;
+  margin-bottom: 18px;
+}
+.hero h1 {
+  font-size: 48px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+.hero p {
+  max-width: 550px;
+  line-height: 1.8;
+  margin-bottom: 28px;
+  font-size: 17px;
+}
+.signIn,
+.getStarted {
+  text-decoration: none;
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+.signIn {
+  background: white;
+  color: #0F3D2A;
+}
+.getStarted {
+  background: #E88A32;
+  color: white;
+}
+.signIn:hover {
+  background: #e9e9e9;
+  color: #0F3D2A;
+}
+.getStarted:hover {
+  background: #a35e1d;
+  color: white;
+}
+.features {
+  display: flex;
+  justify-content: space-around;
+  gap: 25px;
+  text-align: center;
+  padding-top: 25px;
+  padding-bottom: 30px;
+}
+.features h5 {
+  font-size: 17px;
+  font-weight: 600;
+}
+.features p {
+  font-size: 14px;
+  margin-top: 8px;
+  color: #eee;
+}
+@media (max-width: 768px) {
+  .hero h1 {
+    font-size: 34px;
+  }
+  .features {
+    flex-direction: column;
+  }
+}
+.featureIcon {
+  font-size: 25px;
+  margin-bottom: 12px;
+  color: white;
+}
+.features > div {
+  flex: 1;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+.brand h3 {
+  margin: 0;
+  font-weight: 600;
 }

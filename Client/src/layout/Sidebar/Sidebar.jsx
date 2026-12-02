@@ -1,22 +1,37 @@
 import React from 'react'
 import { NavLink } from 'react-router-dom'
 import { ROUTES } from '../../routes/routePaths'
+import './Sidebar.css'
+import logo from '../../assets/images/logo.png'
 
-export default function Sidebar() {
+const links = [
+  { name: 'Dashboard', path: ROUTES.DASHBOARD, icon: 'fa-house' },
+  { name: 'My Trips', path: ROUTES.TRIPS, icon: 'fa-suitcase' },
+  { name: 'AI Trip Planner', path: ROUTES.AI_GENERATOR, icon: 'fa-wand-magic-sparkles' },
+  { name: 'Discover', path: ROUTES.DESTINATIONS, icon: 'fa-compass' },
+  { name: 'Itinerary', path: ROUTES.ITINERARY, icon: 'fa-calendar-days' },
+  { name: 'Map & Weather', path: ROUTES.MAP, icon: 'fa-map' },
+  { name: 'Budget', path: ROUTES.BUDGET, icon: 'fa-wallet' },
+  { name: 'Favorites', path: ROUTES.FAVORITES, icon: 'fa-heart' },
+]
+
+export default function Sidebar({ open }) {
   return (
-    <aside className='bg-dark-subtle p-3' style={{ minWidth: '220px' }}>
-      <ul className='list-unstyled m-0'>
-        <li><NavLink to={ROUTES.DASHBOARD} className='d-block p-2 text-decoration-none'>Dashboard</NavLink></li>
-        <li><NavLink to={ROUTES.AI_GENERATOR} className='d-block p-2 text-decoration-none'>AI Generator</NavLink></li>
-        <li><NavLink to={ROUTES.TRIPS} className='d-block p-2 text-decoration-none'>My Trips</NavLink></li>
-        <li><NavLink to={ROUTES.ITINERARY} className='d-block p-2 text-decoration-none'>Itinerary</NavLink></li>
-        <li><NavLink to={ROUTES.DESTINATIONS} className='d-block p-2 text-decoration-none'>Discover</NavLink></li>
-        <li><NavLink to={ROUTES.FAVORITES} className='d-block p-2 text-decoration-none'>Favorites</NavLink></li>
-        <li><NavLink to={ROUTES.MAP} className='d-block p-2 text-decoration-none'>Map</NavLink></li>
-        <li><NavLink to={ROUTES.WEATHER} className='d-block p-2 text-decoration-none'>Weather</NavLink></li>
-        <li><NavLink to={ROUTES.BUDGET} className='d-block p-2 text-decoration-none'>Budget</NavLink></li>
-        <li><NavLink to={ROUTES.EXPENSES} className='d-block p-2 text-decoration-none'>Expenses</NavLink></li>
-      </ul>
+    <aside className={open ? 'sid' : 'sid close'}>
+      <div className='brand'>
+        <div className='bran'>
+          <img src={logo} alt="Wanderly" className="img" />
+          <h2 className='logo'>Wanderly</h2>
+        </div>
+      </div>
+      <nav className='menu'>
+        {links.map((item) => (
+          <NavLink key={item.path} to={item.path} className="link">
+            <i className={`fa-solid fa-fw ${item.icon}`}></i>
+            {item.name}
+          </NavLink>
+        ))}
+      </nav>
     </aside>
   )
 }
