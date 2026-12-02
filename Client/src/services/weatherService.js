@@ -1,6 +1,5 @@
 import { mockWeather } from '../data/mockWeather'
 
-// Mock service. Later we only change the inside of these functions to call the real API.
 export const getAll = async () => {
   return mockWeather
 }
