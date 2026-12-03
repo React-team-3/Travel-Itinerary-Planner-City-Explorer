@@ -3,9 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import styles from './Favorites.module.css'
 import { getAll } from '../../services/destinationService'
 import { getFavorites, saveFavorites } from '../../services/favoriteService'
+import { getCompareList, saveCompareList } from '../../services/compareService'
 import DestinationCard from '../../components/DestinationCard/DestinationCard'
-
-const COMPARE_KEY = 'tripcraft_compare'
 
 export default function Favorites() {
   const navigate = useNavigate()
@@ -13,13 +12,8 @@ export default function Favorites() {
   const [destinations, setDestinations] = useState([])
   const [favoriteIds, setFavoriteIds] = useState([])
   const [loading, setLoading] = useState(true)
-  const [compareIds, setCompareIds] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(COMPARE_KEY)) || []
-    } catch {
-      return []
-    }
-  })
+  const [error, setError] = useState('')
+  const [compareIds, setCompareIds] = useState(() => getCompareList())
   const [compareNotice, setCompareNotice] = useState('')
 
   useEffect(() => {
@@ -27,6 +21,7 @@ export default function Favorites() {
 
     async function loadFavorites() {
       try {
+        setError('')
         const [allDestinations, savedFavorites] = await Promise.all([
           getAll(),
           getFavorites(),
@@ -35,6 +30,11 @@ export default function Favorites() {
         if (isMounted) {
           setDestinations(allDestinations || [])
           setFavoriteIds(savedFavorites || [])
+        }
+      } catch (err) {
+        console.error('Failed to load favorites:', err)
+        if (isMounted) {
+          setError('Something went wrong while loading your favorites. Please try again.')
         }
       } finally {
         if (isMounted) {
@@ -56,12 +56,20 @@ export default function Favorites() {
   const handleToggleFavorite = async (id) => {
     const updated = favoriteIds.filter((favId) => favId !== id)
     setFavoriteIds(updated)
-    await saveFavorites(updated)
+    try {
+      await saveFavorites(updated)
+    } catch (err) {
+      console.error('Failed to update favorites:', err)
+    }
   }
 
   const handleClearAllFavorites = async () => {
     setFavoriteIds([])
-    await saveFavorites([])
+    try {
+      await saveFavorites([])
+    } catch (err) {
+      console.error('Failed to clear favorites:', err)
+    }
   }
 
   const handleToggleCompare = (id) => {
@@ -70,7 +78,7 @@ export default function Favorites() {
     if (compareIds.includes(id)) {
       const updated = compareIds.filter((itemId) => itemId !== id)
       setCompareIds(updated)
-      localStorage.setItem(COMPARE_KEY, JSON.stringify(updated))
+      saveCompareList(updated)
       return
     }
 
@@ -81,7 +89,7 @@ export default function Favorites() {
 
     const updated = [...compareIds, id]
     setCompareIds(updated)
-    localStorage.setItem(COMPARE_KEY, JSON.stringify(updated))
+    saveCompareList(updated)
   }
 
   return (
@@ -128,6 +136,18 @@ export default function Favorites() {
 
         {loading ? (
           <div className={styles.stateBox}>Loading your favorites...</div>
+        ) : error ? (
+          <div className={styles.stateBox}>
+            <h2 className={styles.emptyTitle}>Unable to load favorites</h2>
+            <p className={styles.emptyText}>{error}</p>
+            <button
+              type="button"
+              className={styles.primaryBtn}
+              onClick={() => window.location.reload()}
+            >
+              Try Again
+            </button>
+          </div>
         ) : favoriteDestinations.length === 0 ? (
           <div className={styles.stateBox}>
             <h2 className={styles.emptyTitle}>No favorite destinations yet</h2>

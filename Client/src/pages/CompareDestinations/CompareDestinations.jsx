@@ -1,33 +1,39 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import styles from './CompareDestinations.module.css'
 import { getAll } from '../../services/destinationService'
+import {
+  getCompareList,
+  saveCompareList,
+  clearCompareList,
+} from '../../services/compareService'
 import CompareCard from '../../components/CompareCard/CompareCard'
-
-const COMPARE_KEY = 'tripcraft_compare'
 
 export default function CompareDestinations() {
   const navigate = useNavigate()
 
   const [destinations, setDestinations] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [selectedToAdd, setSelectedToAdd] = useState('')
-  const [compareIds, setCompareIds] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(COMPARE_KEY)) || []
-    } catch {
-      return []
-    }
-  })
+  const [compareIds, setCompareIds] = useState(() => getCompareList())
 
   useEffect(() => {
     let isMounted = true
 
     async function loadDestinations() {
       try {
+        setError('')
         const allDestinations = await getAll()
         if (isMounted) {
           setDestinations(allDestinations || [])
+        }
+      } catch (err) {
+        console.error('Failed to load destinations for comparison:', err)
+        if (isMounted) {
+          setError(
+            'Something went wrong while loading destinations. Please try again.'
+          )
         }
       } finally {
         if (isMounted) {
@@ -42,20 +48,18 @@ export default function CompareDestinations() {
     }
   }, [])
 
-  const comparedDestinations = useMemo(() => {
-    return compareIds
-      .map((id) => destinations.find((item) => item.id === id))
-      .filter(Boolean)
-  }, [compareIds, destinations])
+  const comparedDestinations = compareIds
+    .map((id) => destinations.find((item) => item.id === id))
+    .filter(Boolean)
 
-  const availableDestinations = useMemo(() => {
-    return destinations.filter((item) => !compareIds.includes(item.id))
-  }, [destinations, compareIds])
+  const availableDestinations = destinations.filter(
+    (item) => !compareIds.includes(item.id)
+  )
 
-  const lowestCost = useMemo(() => {
-    if (comparedDestinations.length < 2) return null
-    return Math.min(...comparedDestinations.map((item) => item.avgCost))
-  }, [comparedDestinations])
+  const lowestCost =
+    comparedDestinations.length >= 2
+      ? Math.min(...comparedDestinations.map((item) => item.avgCost))
+      : null
 
   const handleAddDestination = () => {
     if (!selectedToAdd || compareIds.length >= 3) return
@@ -64,19 +68,19 @@ export default function CompareDestinations() {
 
     const updated = [...compareIds, idNumber]
     setCompareIds(updated)
-    localStorage.setItem(COMPARE_KEY, JSON.stringify(updated))
+    saveCompareList(updated)
     setSelectedToAdd('')
   }
 
   const handleRemove = (id) => {
     const updated = compareIds.filter((itemId) => itemId !== id)
     setCompareIds(updated)
-    localStorage.setItem(COMPARE_KEY, JSON.stringify(updated))
+    saveCompareList(updated)
   }
 
   const handleClearAll = () => {
     setCompareIds([])
-    localStorage.setItem(COMPARE_KEY, JSON.stringify([]))
+    clearCompareList()
   }
 
   return (
@@ -112,41 +116,56 @@ export default function CompareDestinations() {
           </div>
         </div>
 
-        {!loading && compareIds.length < 3 && availableDestinations.length > 0 && (
-          <div className={styles.pickerBar}>
-            <label htmlFor="compare-picker" className={styles.pickerLabel}>
-              Add a destination ({compareIds.length}/3):
-            </label>
+        {!loading &&
+          !error &&
+          compareIds.length < 3 &&
+          availableDestinations.length > 0 && (
+            <div className={styles.pickerBar}>
+              <label htmlFor="compare-picker" className={styles.pickerLabel}>
+                Add a destination ({compareIds.length}/3):
+              </label>
 
-            <div className={styles.pickerControls}>
-              <select
-                id="compare-picker"
-                className={styles.select}
-                value={selectedToAdd}
-                onChange={(e) => setSelectedToAdd(e.target.value)}
-              >
-                <option value="">Choose a city...</option>
-                {availableDestinations.map((city) => (
-                  <option key={city.id} value={city.id}>
-                    {city.name} ({city.country}) - ${city.avgCost}
-                  </option>
-                ))}
-              </select>
+              <div className={styles.pickerControls}>
+                <select
+                  id="compare-picker"
+                  className={styles.select}
+                  value={selectedToAdd}
+                  onChange={(e) => setSelectedToAdd(e.target.value)}
+                >
+                  <option value="">Choose a city...</option>
+                  {availableDestinations.map((city) => (
+                    <option key={city.id} value={city.id}>
+                      {city.name} ({city.country}) - ${city.avgCost}
+                    </option>
+                  ))}
+                </select>
 
-              <button
-                type="button"
-                className={styles.addBtn}
-                onClick={handleAddDestination}
-                disabled={!selectedToAdd}
-              >
-                Add to Compare
-              </button>
+                <button
+                  type="button"
+                  className={styles.addBtn}
+                  onClick={handleAddDestination}
+                  disabled={!selectedToAdd}
+                >
+                  Add to Compare
+                </button>
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
         {loading ? (
           <div className={styles.stateBox}>Loading destinations...</div>
+        ) : error ? (
+          <div className={styles.stateBox}>
+            <h2 className={styles.emptyTitle}>Unable to load destinations</h2>
+            <p className={styles.emptyText}>{error}</p>
+            <button
+              type="button"
+              className={styles.primaryBtn}
+              onClick={() => window.location.reload()}
+            >
+              Try Again
+            </button>
+          </div>
         ) : comparedDestinations.length === 0 ? (
           <div className={styles.stateBox}>
             <h2 className={styles.emptyTitle}>No destinations selected yet</h2>
