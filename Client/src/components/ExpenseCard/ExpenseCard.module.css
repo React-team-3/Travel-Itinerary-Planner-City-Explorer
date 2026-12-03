@@ -1,3 +1,131 @@
-.ExpenseCard {
-  padding: 0;
+.row {
+  display: grid;
+  grid-template-columns: 2.2fr 1fr 1.2fr 1.4fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #f1ede6;
+  transition: background-color 0.18s ease;
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.row:hover {
+  background-color: #fcfaf7;
+}
+
+.itemCell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.iconBadge {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.titleWrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: #1e2923;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notes {
+  font-size: 0.78rem;
+  color: #8a908b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.amount {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1e2923;
+}
+
+.date {
+  font-size: 0.85rem;
+  color: #7c827d;
+}
+
+.category {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #4a524d;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.actionBtn {
+  border: none;
+  background: transparent;
+  font-size: 0.83rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.editBtn {
+  color: #486657;
+}
+
+.editBtn:hover {
+  background-color: #eaf1ed;
+}
+
+.deleteBtn {
+  color: #df7356;
+}
+
+.deleteBtn:hover {
+  background-color: #fcece7;
+}
+
+.dots {
+  color: #9aa09b;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+}
+
+@media (max-width: 768px) {
+  .row {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+
+  .date,
+  .category {
+    font-size: 0.8rem;
+  }
 }
