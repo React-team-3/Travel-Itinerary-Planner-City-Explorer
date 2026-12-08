@@ -1,0 +1,11 @@
+:root {
+  --primary: #6c4cf1;
+  --secondary: #1e1b4b;
+  --bg: #0f0d24;
+  --text: #ffffff;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}

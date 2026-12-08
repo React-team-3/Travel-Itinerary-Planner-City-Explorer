@@ -1,0 +1,43 @@
+.card {
+  padding: 16px 10px;
+  text-align: center;
+  background: #FFFFFF;
+  border: 1px solid #EEE7DC;
+  border-radius: 16px;
+}
+
+.rainy {
+  background: #E3ECF6;
+  border-color: #D3E0EE;
+}
+
+.day {
+  margin: 0;
+  color: #262522;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.date {
+  margin: 2px 0 0;
+  color: #8B857C;
+  font-size: 12px;
+}
+
+.icon {
+  margin: 18px 0;
+  font-size: 30px;
+}
+
+.temp {
+  margin: 0;
+  color: #262522;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.min {
+  margin: 4px 0 0;
+  color: #8B857C;
+  font-size: 12px;
+}

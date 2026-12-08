@@ -1,0 +1,8 @@
+import { AppError } from '../utils/AppError.js';
+export const day = d => new Date(d).toISOString().slice(0,10);
+export const addDays = (d,n) => new Date(new Date(d+'T00:00:00Z').getTime()+n*86400000).toISOString().slice(0,10);
+export const duration = (a,b) => (Date.parse(day(b))-Date.parse(day(a)))/86400000+1;
+export const status = (t,now=new Date()) => day(now)<day(t.startDate)?'Upcoming':day(now)>day(t.endDate)?'Completed':'Ongoing';
+export function checkTrip(t){if(duration(t.startDate,t.endDate)<1||duration(t.startDate,t.endDate)>90) throw AppError.badRequest('Trip must last 1–90 days');}
+export function checkActivity(a,t,others=[]){const start=new Date(a.startTime),end=new Date(a.endTime);if(!a.endTime||!Number.isFinite(+start)||!Number.isFinite(+end)||end<=start||day(start)<day(t.startDate)||day(end)>day(t.endDate)||day(start)!==day(end))throw AppError.badRequest('Activity must start and end on the same day within the trip');if(others.some(b=>(a.id==null||b.id!==a.id) && start<new Date(b.endTime??b.startTime)&&new Date(b.startTime)<end))throw AppError.conflict('Activity overlaps an existing activity','TIME_CONFLICT');}
+export function budget(t,expenses){const cents=v=>Math.round(Number(v||0)*100);const total=expenses.reduce((s,e)=>s+cents(e.amount),0),limit=cents(t.budget),categories={};for(const e of expenses)categories[e.category]=(categories[e.category]||0)+cents(e.amount);return {currency:t.currency,totalBudget:limit/100,totalExpenses:total/100,remaining:(limit-total)/100,usagePercentage:limit?Math.round(total/limit*10000)/100:null,categories:Object.fromEntries(Object.entries(categories).map(([k,v])=>[k,v/100]))};}

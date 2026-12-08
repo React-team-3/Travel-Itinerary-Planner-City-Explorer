@@ -1,0 +1,24 @@
+/* Language is a presentation preference; never mirror geographic coordinates. */
+.tc-language-switch{white-space:nowrap;min-height:42px;font-weight:700}
+.tc-auth-lang{display:flex;justify-content:flex-end;margin-block-end:14px}
+html[dir=rtl] body{font-family:'Noto Sans Arabic','Segoe UI',Tahoma,Arial,sans-serif;line-height:1.75}
+html[dir=rtl] :is(h1,h2,h3,.tc-brand,.tc-pagehead small,.gj-hero h1,.gj-hero small){letter-spacing:normal}
+html[dir=rtl] :is(.tc-sidebar small,.tc-tag){letter-spacing:normal}
+html[dir=rtl] .tc-landing nav .tc-brand{margin-right:0;margin-left:auto}
+html[dir=rtl] .tc-landinghero{background:linear-gradient(270deg,#f9f6edec 0%,#f9f6edc9 34%,#f9f6ed00 90%),url('../assets/images/auth-background-wanderly.jpg') center 48%/cover}
+html[dir=rtl] .tc-legend strong{margin-left:0;margin-right:auto}
+html[dir=rtl] .tc-unread{border-left:0;border-right:3px solid var(--tc-primary);padding-left:0;padding-right:12px}
+html[dir=rtl] .tc-timeline .tc-line{border-left:1px solid var(--tc-line);border-right:4px solid #8aa08a}
+html[dir=rtl] :is(.tc-calendar button,.tc-stop .tc-place,.tc-live-stop-main,.tc-live-stops header a){text-align:start}
+html[dir=rtl] .tc-leg{margin-left:0;margin-right:15px}
+html[dir=rtl] .tc-weather-icon{right:auto;left:24px}
+html[dir=rtl] .tc-bell .tc-notif-dot{right:auto;left:0}
+html[dir=rtl] .tc-plan-day h2 small{margin-left:0;margin-right:9px}
+html[dir=rtl] .tc-live-directions ol{padding-left:0;padding-right:22px}
+html[dir=rtl] :is(input[type=email],input[type=url],input[type=number],input[type=date],input[type=time],input[autocomplete=one-time-code]){direction:ltr;text-align:start}
+html[dir=rtl] :is(.leaflet-container,.recharts-wrapper){direction:ltr}
+html[dir=rtl] .leaflet-popup-content{direction:rtl;text-align:start}
+html[dir=rtl] .tc-user-avatar{direction:ltr}
+html[dir=rtl] .tc-main{overflow-wrap:anywhere}
+@media(max-width:900px){html[dir=rtl] .tc-sidebar{left:auto;right:0;transform:translateX(100%)}html[dir=rtl] .tc-sidebar.open{transform:translateX(0)}}
+@media(max-width:600px){.tc-landing nav{flex-wrap:wrap;gap:8px}.tc-landing nav .tc-brand{order:-1}.tc-language-switch{padding:7px 10px}.tc-top>div{gap:5px}.tc-auth-lang{margin-block-end:8px}}

@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { geminiJson, geminiModel, DEFAULT_GEMINI_MODEL } from '../src/providers/gemini.js';
+const env={GEMINI_API_KEY:'synthetic-test-key-not-real'};
+const ok=(parts, finishReason='STOP')=>({ok:true,json:async()=>({candidates:[{finishReason,content:{parts}}]})});
+test('default model and optional models prefix',()=>{assert.equal(geminiModel(),DEFAULT_GEMINI_MODEL);assert.equal(geminiModel('models/gemini-test'),'gemini-test');assert.throws(()=>geminiModel('https://example.com'));});
+test('sends key only in Google request header, structured schema, and parses visible parts',async()=>{const result=await geminiJson(env,{input:{question:'hello'},instruction:'test',responseSchema:{type:'object'}},async(url,opts)=>{assert.equal(new URL(url).hostname,'generativelanguage.googleapis.com');assert.equal(opts.headers['x-goog-api-key'],env.GEMINI_API_KEY);assert.ok(!url.includes(env.GEMINI_API_KEY));assert.ok(!opts.body.includes(env.GEMINI_API_KEY));assert.equal(JSON.parse(opts.body).generationConfig.responseJsonSchema.type,'object');assert.equal(opts.redirect,'error');return ok([{thought:true,text:'private reasoning'},{text:'{"ok":'},{text:'true}'}]);});assert.deepEqual(result,{ok:true});});
+test('missing key never calls network',async()=>{await assert.rejects(geminiJson({}, {input:'x'},()=>assert.fail()),{code:'AI_NOT_CONFIGURED'});});
+for(const [status,code] of [[401,'AI_ACCESS_DENIED'],[403,'AI_ACCESS_DENIED'],[404,'AI_MODEL_UNAVAILABLE'],[429,'AI_QUOTA_EXCEEDED'],[503,'AI_UNAVAILABLE']])test(`safe provider error ${status}`,async()=>{await assert.rejects(geminiJson(env,{input:'x'},async()=>({ok:false,status,json:()=>assert.fail()})),e=>e.code===code&&!e.message.includes(env.GEMINI_API_KEY));});
+test('transport failure hides raw exception',async()=>{await assert.rejects(geminiJson(env,{input:'x'},async()=>{throw Error(env.GEMINI_API_KEY)}),e=>e.code==='AI_UNAVAILABLE'&&!e.message.includes(env.GEMINI_API_KEY));});
+test('malformed and truncated JSON rejected',async()=>{for(const response of [ok([{text:'not json'}]),ok([{text:'{"ok":true}'}],'MAX_TOKENS'),ok([{thought:true,text:'{}'}])])await assert.rejects(geminiJson(env,{input:'x'},async()=>response),{code:'AI_INVALID_RESPONSE'});});

@@ -1,0 +1,60 @@
+.popup {
+  width: 230px;
+  padding: 12px;
+}
+
+.top {
+  display: flex;
+  gap: 10px;
+}
+
+.image,
+.noImage {
+  width: 60px;
+  height: 50px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.noImage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F3ECE2;
+  color: #C4B8A6;
+}
+
+.top h3 {
+  margin: 0;
+  color: #262522;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.city {
+  margin: 2px 0 0 !important;
+  color: #8B857C;
+  font-size: 12px;
+}
+
+.description {
+  margin: 10px 0 !important;
+  color: #5D5850;
+  font-size: 12px;
+}
+
+.button {
+  display: block;
+  padding: 7px;
+  background: #E26D4E;
+  border-radius: 8px;
+  color: #FFFFFF !important;
+  font-size: 13px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: #CC5A3C;
+}

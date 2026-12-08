@@ -1,0 +1,18 @@
+.TripMap {
+  padding: 28px;
+  min-height: 100%;
+  background: #F7F3ED;
+  border-radius: 24px;
+}
+
+.title {
+  margin: 0;
+  color: #262522;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.subtitle {
+  margin: 6px 0 20px;
+  color: #8B857C;
+}

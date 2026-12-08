@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {emptyWorkspace,dailyAdvice,optimizeMatrix,rescheduleSlots} from '../src/modules/workspace-domain.js';
+const t={startDate:'2026-12-01',endDate:'2026-12-05',budget:500,currency:'USD'};
+test('defaults isolated and useful',()=>{const a=emptyWorkspace(),b=emptyWorkspace();a.tasks[0].done=true;assert.equal(b.tasks[0].done,false);assert.equal(a.tasks.length,6);});
+test('budget before trip',()=>{const x=dailyAdvice(t,[],new Date('2026-11-29'));assert.equal(x.dailyAllowance,100);assert.equal(x.remainingDays,5);assert.equal(x.projectedTotal,null);});
+test('budget during trip and completed days',()=>{const x=dailyAdvice(t,[{amount:100,date:'2026-12-01'},{amount:50,date:'2026-12-02'}],new Date('2026-12-03'));assert.equal(x.remaining,350);assert.equal(x.remainingDays,3);assert.equal(x.dailyAllowance,116.66);assert.equal(x.projectedTotal,375);});
+test('over budget and finished',()=>{const x=dailyAdvice(t,[{amount:501.12,date:'2026-12-02'}],new Date('2026-12-06'));assert.equal(x.remaining,-1.12);assert.equal(x.dailyAllowance,null);assert.equal(x.overBudget,true);});
+test('zero budget not divided by zero',()=>assert.equal(dailyAdvice({...t,budget:0},[],new Date('2026-12-01')).dailyAllowance,0));
+test('directed road matrix fixed endpoints',()=>{const x=optimizeMatrix([[0,10,1,5],[10,0,10,1],[1,1,0,10],[5,1,10,0]]);assert.deepEqual(x.order,[0,2,1,3]);assert.equal(x.beforeSeconds,30);assert.equal(x.afterSeconds,3);});
+test('invalid or disconnected matrix rejected',()=>{assert.throws(()=>optimizeMatrix([[0,null],[1,0]]));assert.throws(()=>optimizeMatrix([[0,1]]));});
+const rows=[{id:'a',startTime:'2026-12-01T09:00:00Z',endTime:'2026-12-01T10:00:00Z'},{id:'b',startTime:'2026-12-01T11:00:00Z',endTime:'2026-12-01T12:00:00Z'}];
+test('reschedule preserves duration',()=>{const x=rescheduleSlots(rows,['b','a']);assert.equal(x[0].startTime.toISOString(),'2026-12-01T09:00:00.000Z');assert.equal(x[0].endTime.toISOString(),'2026-12-01T10:00:00.000Z');});
+test('reschedule refuses invalid IDs and oversized slot',()=>{assert.throws(()=>rescheduleSlots(rows,['a','a']));assert.throws(()=>rescheduleSlots([rows[0],{...rows[1],endTime:'2026-12-01T13:00:00Z'}],['b','a']));});

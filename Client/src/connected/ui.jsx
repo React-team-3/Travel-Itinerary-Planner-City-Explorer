@@ -1,0 +1,14 @@
+import {useTripChoice} from "../context/tripContext.js";
+import {trText, useLocale} from "../i18n/locale.js";
+import {useState} from 'react';
+import {Link} from 'react-router-dom';
+import {useLoad} from './hooks.js';
+import {money} from './format.js';
+export function Load({state,children}){useLocale();return state.loading?<div role="status" className="tc-panel">{""+trText("Loading…")+""}</div>:state.error?<div role="alert" className="tc-panel tc-error">{trText(state.error)} <button onClick={state.reload}>{""+trText("Retry")+""}</button></div>:children(state.data);}
+export function Header({eyebrow='YOUR JOURNEY',title,subtitle,action}){useLocale();return <header className="tc-pagehead"><div><small>{trText(eyebrow)}</small><h1>{trText(title)}</h1>{subtitle&&<p>{trText(subtitle)}</p>}</div>{trText(action)}</header>;}
+export function Empty({children}){useLocale();return <div className="tc-panel tc-empty">{trText(children)}</div>;}
+export function Field({label,children}){useLocale();return <label className="tc-field"><span>{trText(label)}</span>{trText(children)}</label>;}
+export function Form({onSubmit,children,submit='Save',className=''}){useLocale();const [busy,setBusy]=useState(false),[error,setError]=useState('');return <form className={'tc-form '+className} onSubmit={async e=>{e.preventDefault();if(busy)return;const f=e.currentTarget;setBusy(true);setError('');try{await onSubmit(Object.fromEntries(new FormData(f)),f);}catch(err){setError(err.message);}finally{setBusy(false);}}}>{trText(children)}{error&&<p className="tc-error" role="alert">{trText(error)}</p>}<button className="tc-primary" disabled={busy}>{trText(busy?'Please wait…':submit)}</button></form>;}
+export function ActionError({action}){useLocale();return action.error?<p className="tc-error" role="alert">{trText(action.error)}</p>:null;}
+export function TripPicker({children}){useLocale();const trips=useLoad('/trips'),choice=useTripChoice(trips.data);return <Load state={trips}>{items=>{if(!items.length)return <Empty>{trText("No trips yet.")} <Link to="/journey">{trText("Create your first trip")}</Link></Empty>;const t=choice.trip;return <><Field label={trText("Choose trip")}><select value={t.id} onChange={e=>choice.choose(e.target.value)}>{items.map(x=><option key={x.id} value={x.id}>{trText(x.title)}</option>)}</select></Field>{children(t)}</>;}}</Load>;}
+export function TripCard({trip:t}){useLocale();return <Link className="tc-card tc-tripcard" to={'/trips/'+t.id}>{t.image&&<img src={t.image} alt="" loading="lazy"/>}<div><span className="tc-tag">{trText(t.status)}</span><h3>{trText(t.title)}</h3><p>{trText(t.destination)} · {trText(t.days)} {""+trText("days ·")+" "}{trText(t.travelers)} {""+trText("travelers")+""}</p><small>{trText(t.startDate)} — {trText(t.endDate)}</small><strong>{trText(money(t.budget,t.currency))}</strong><span className="tc-tripcta">{""+trText("View details →")+""}</span></div></Link>;}
