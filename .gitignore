@@ -19,3 +19,11 @@ Thumbs.db
 
 # Editor files
 .vscode/
+
+# Isolated browser QA workspace
+.tripcraft-qa/
+
+# Local repair backups and provider logs
+.visits-repair-backup-*/
+*-TEST-OUTPUT.txt
+*.bak
