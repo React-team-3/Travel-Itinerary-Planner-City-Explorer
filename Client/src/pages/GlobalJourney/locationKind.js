@@ -1,0 +1,1 @@
+export function locationKind(c,lang){const ar=lang==='ar',f=c?.featureCode||'';return f==='ADM1'?(ar?'محافظة / إقليم':'Governorate / region'):f.startsWith('ADM')?(ar?'منطقة إدارية':'Administrative area'):f.startsWith('PCL')?(ar?'دولة':'Country'):f.startsWith('PPL')?(ar?'مدينة / تجمع سكاني':'City / settlement'):(ar?'موقع جغرافي':'Geographic location');}

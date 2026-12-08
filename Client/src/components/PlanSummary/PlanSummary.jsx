@@ -1,4 +1,3 @@
-import React from 'react'
 import styles from './PlanSummary.module.css'
 
 export default function PlanSummary() {

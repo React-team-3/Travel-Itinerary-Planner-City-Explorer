@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEFAULT_GEMINI_MODEL } from "../providers/gemini.js";
 
 /**
  * Validated environment. Fails fast with a readable message instead of
@@ -12,6 +13,11 @@ const intFromString = (def, min, max) =>
 
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  JWT_SECRET: z.string().min(32).optional(),
+  GEOAPIFY_API_KEY: z.string().trim().optional(),
+  GEOAPIFY_DAILY_BUDGET: intFromString(1500, 1, 100000),
+  GEMINI_API_KEY: z.string().optional(),
+  GEMINI_MODEL: z.string().trim().default(DEFAULT_GEMINI_MODEL),
   PORT: intFromString(5000, 1, 65535),
   DATABASE_URL: z
     .string({ error: "is required (set it in Server/.env)" })

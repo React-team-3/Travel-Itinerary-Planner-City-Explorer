@@ -1,4 +1,3 @@
-import React from 'react'
 import { Link } from 'react-router-dom'
 import TripStatus from '../TripStatus/TripStatus'
 import styles from './TripCard.module.css'

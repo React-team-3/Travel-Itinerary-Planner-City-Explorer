@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import {useState} from 'react';
 import styles from './ActivityForm.module.css'
 
 const emptyActivity = { name: '', place: '', startTime: '09:00', endTime: '10:00' }

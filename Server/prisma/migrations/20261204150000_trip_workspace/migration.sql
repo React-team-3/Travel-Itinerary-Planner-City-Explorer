@@ -1,0 +1,8 @@
+CREATE TABLE "TripWorkspace" (
+  "tripId" UUID NOT NULL,
+  "revision" INTEGER NOT NULL DEFAULT 0,
+  "content" JSONB NOT NULL DEFAULT '{}',
+  "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "TripWorkspace_pkey" PRIMARY KEY ("tripId"),
+  CONSTRAINT "TripWorkspace_tripId_fkey" FOREIGN KEY ("tripId") REFERENCES "Trip"("id") ON DELETE CASCADE ON UPDATE CASCADE
+);

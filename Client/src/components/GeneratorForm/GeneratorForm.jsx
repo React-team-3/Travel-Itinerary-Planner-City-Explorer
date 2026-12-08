@@ -1,4 +1,3 @@
-import React from 'react'
 import styles from './GeneratorForm.module.css'
 
 export default function GeneratorForm() {

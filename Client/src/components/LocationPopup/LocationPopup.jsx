@@ -1,45 +1,11 @@
-import React, { useState } from 'react'
-import { Popup } from 'react-leaflet'
-import styles from './LocationPopup.module.css'
-
-export default function LocationPopup({ place }) {
-  const [imageError, setImageError] = useState(false)
-  const [lat, lng] = place.position
-
-  return (
-    <Popup closeButton={false}>
-      <div className={styles.popup}>
-        <div className={styles.top}>
-          {place.image && !imageError ? (
-            <img
-              className={styles.image}
-              src={place.image}
-              alt={place.name}
-              onError={() => setImageError(true)}
-            />
-          ) : (
-            <div className={styles.noImage}>
-              <i className="fa-solid fa-image"></i>
-            </div>
-          )}
-
-          <div>
-            <h3>{place.name}</h3>
-            <p className={styles.city}>{place.placeName}, {place.city}</p>
-          </div>
-        </div>
-
-        <p className={styles.description}>{place.description}</p>
-
-        <a
-          className={styles.button}
-          href={`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`}
-          target="_blank"
-          rel="noreferrer"
-        >
-          View details
-        </a>
-      </div>
-    </Popup>
-  )
+import {trText, useLocale} from "../../i18n/locale.js";
+import { Popup } from 'react-leaflet';
+export default function LocationPopup({place,onRoute}) {useLocale();
+  return <Popup autoPan={false}><div className="tc-live-popup">
+    {place.image && <img src={place.image} alt={trText(place.name)} loading="lazy" onError={e=>{e.currentTarget.hidden=true;}}/>}
+    <strong>{trText(place.name)}</strong><p>{trText(place.place || (place.kind==='destination'?'Destination center':'Planned activity'))}</p>
+    {place.description && <p>{trText(place.description)}</p>}
+    {place.time && <small>{trText(place.time)}{place.timezone ? " "+place.timezone : ""}</small>}
+    <button type="button" onClick={()=>onRoute(place.id)}>{""+trText("Route to here")+""}</button>
+  </div></Popup>;
 }

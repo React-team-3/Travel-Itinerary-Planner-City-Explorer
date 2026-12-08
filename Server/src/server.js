@@ -9,6 +9,8 @@ async function main() {
   assertUtcProcess();
   const env = loadEnv(process.env);
 
+  if (!env.JWT_SECRET) throw new Error("Set JWT_SECRET (at least 32 characters) in Server/.env");
+
   // Imported after env validation so a missing DATABASE_URL is reported by
   // loadEnv (with all other problems) rather than by prisma.js.
   const { default: prisma } = await import("./config/prisma.js");
@@ -23,6 +25,12 @@ async function main() {
   const app = createApp({ env, prisma, emailProvider, storage });
   const server = app.listen(env.PORT, () => {
     console.log(`Server is running on port ${env.PORT}`);
+  });
+
+  server.on("error", async err => {
+    console.error(err.code === "EADDRINUSE" ? `Port ${env.PORT} is already in use. Stop the old TripCraft server.` : err.message);
+    await prisma.$disconnect().catch(() => {});
+    process.exit(1);
   });
 
   let shuttingDown = false;

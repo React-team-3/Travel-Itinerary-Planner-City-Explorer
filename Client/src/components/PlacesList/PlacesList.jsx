@@ -1,78 +1,14 @@
-import React, { useState } from 'react'
-import styles from './PlacesList.module.css'
-
-function PlaceImage({ image }) {
-  const [imageError, setImageError] = useState(false)
-
-  if (!image || imageError) {
-    return (
-      <div className={styles.noImage}>
-        <i className="fa-solid fa-location-dot"></i>
-      </div>
-    )
-  }
-
-  return (
-    <img
-      className={styles.image}
-      src={image}
-      alt=""
-      onError={() => setImageError(true)}
-    />
-  )
-}
-
-export default function PlacesList({ places, selectedPlace, onSelect, checkedIds, onCheck, onClear }) {
-  const [added, setAdded] = useState(false)
-
-  function handleAdd() {
-    setAdded(true)
-    setTimeout(() => setAdded(false), 2000)
-  }
-
-  return (
-    <div className={styles.list}>
-      <div className={styles.header}>
-        <h2>{checkedIds.length} places selected</h2>
-        <button className={styles.clear} onClick={onClear}>Clear</button>
-      </div>
-
-      {places.length === 0 && (
-        <p className={styles.empty}>No places for this trip yet.</p>
-      )}
-
-      <div className={styles.items}>
-        {places.map((place) => (
-          <div
-            key={place.id}
-            className={`${styles.item} ${selectedPlace?.id === place.id ? styles.active : ''}`}
-            onClick={() => onSelect(place)}
-          >
-            <PlaceImage image={place.image} />
-
-            <div className={styles.info}>
-              <h3>{place.name}</h3>
-              <p>{place.placeName} · Day {place.day}</p>
-            </div>
-
-            <input
-              type="checkbox"
-              className={styles.checkbox}
-              checked={checkedIds.includes(place.id)}
-              onClick={(event) => event.stopPropagation()}
-              onChange={() => onCheck(place.id)}
-            />
-          </div>
-        ))}
-      </div>
-
-      <button
-        className={styles.addButton}
-        disabled={checkedIds.length === 0}
-        onClick={handleAdd}
-      >
-        {added ? 'Added to itinerary ✓' : 'Add to itinerary'}
-      </button>
-    </div>
-  )
+import {trText, useLocale} from "../../i18n/locale.js";
+import {Link} from 'react-router-dom';
+export default function PlacesList({destination,places,selected,onSelect,onRoute,omitted,tripId}) {useLocale();
+  return <section className="tc-live-stops" aria-label={trText("Places to visit")}><header><div><h2>{""+trText("Places to visit")+""}</h2><small>{trText(places.length)} {""+trText("mapped activities")+""}</small></div><Link to={`/itinerary?tripId=${tripId}`}>{""+trText("Edit itinerary →")+""}</Link></header>
+    {[...(destination?[destination]:[]),...places].map((p,i)=><div key={p.id} className={'tc-live-stop'+(selected===p.id?' is-active':'')}>
+      <button className="tc-live-stop-main" onClick={()=>onSelect(p.id)} type="button">
+        {p.image?<img src={p.image} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true;}}/>:<span className="tc-live-stop-num">{trText(p.kind==='destination'?'★':i+(destination?0:1))}</span>}
+        <span><strong>{trText(p.name)}</strong><small>{trText(p.kind==='destination'?'Destination center':`${p.time||'Unscheduled'}${p.time&&p.timezone?' '+p.timezone:''}${p.place?' · '+p.place:''}`)}</small></span>
+      </button><button type="button" className="tc-live-route-icon" onClick={()=>onRoute(p.id)} aria-label={trText(`Route to ${p.name}`)} title={trText("Route to here")}>↗</button>
+    </div>)}
+    {!places.length&&<p>{""+trText("No mapped activities on this day. Add coordinates in the itinerary.")+""}</p>}
+    {omitted>0&&<p className="tc-muted">{trText(omitted)} {""+trText("scheduled")+" "}{trText(omitted===1?'activity has':'activities have')} {""+trText("no valid coordinates.")+""}</p>}
+  </section>;
 }

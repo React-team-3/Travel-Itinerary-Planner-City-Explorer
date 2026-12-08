@@ -48,6 +48,9 @@ model Trip {
   id          String   @id @default(uuid()) @db.Uuid
   title       String
   destination String
+  destinationId Int?
+  globalJourney Json?
+  travelers Int @default(1)
   startDate   DateTime
   endDate     DateTime
   budget      Decimal? @db.Decimal(10, 2)
@@ -58,12 +61,16 @@ model Trip {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   activities TripActivity[]
   expenses Expense[]
+  workspace TripWorkspace?
+  @@index([userId, startDate])
 }
 
 model TripActivity {
   id            String   @id @default(uuid()) @db.Uuid
   title         String
   category        String?
+  position Int @default(0)
+  indoor Boolean?
   externalPlaceId String?
   description   String?
   location      String?
@@ -76,6 +83,7 @@ model TripActivity {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
   trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  @@index([tripId, startTime])
 }
 
 model Expense {
@@ -89,6 +97,7 @@ model Expense {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  @@index([tripId, date])
 }
 
 model Favorite {
@@ -114,6 +123,7 @@ model Notification {
   userId    String   @db.Uuid
   createdAt DateTime @default(now())
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, createdAt])
 }
 
 // Opaque refresh tokens (only the SHA-256 hash is stored). One "family" per login.
@@ -157,3 +167,10 @@ model PasswordReset {
 
 
 
+model TripWorkspace {
+  tripId String @id @db.Uuid
+  revision Int @default(0)
+  content Json @default("{}")
+  updatedAt DateTime @updatedAt
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+}

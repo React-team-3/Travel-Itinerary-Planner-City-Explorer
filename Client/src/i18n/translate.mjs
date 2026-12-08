@@ -1,0 +1,5 @@
+// UI localization only. Raw API values, identifiers, coordinates and form submissions stay unchanged.
+const cache=new WeakMap();
+const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function patterns(dict){if(cache.has(dict))return cache.get(dict);const result=Object.entries(dict).filter(([key])=>/\{\d+\}/.test(key)).map(([key,value])=>{const keys=[];const parts=key.split(/(\{\d+\})/g).map(part=>{if(/^\{\d+\}$/.test(part)){keys.push(Number(part.slice(1,-1)));return '(.+?)';}return escape(part);});return {regex:new RegExp('^'+parts.join('')+'$','u'),keys,value};});cache.set(dict,result);return result;}
+export function translate(value,locale,dict){if(locale!=='ar'||typeof value!=='string'||!value)return value;if(Object.hasOwn(dict,value))return dict[value];const trimmed=value.trim();if(Object.hasOwn(dict,trimmed))return value.replace(trimmed,dict[trimmed]);for(const {regex,keys,value:replacement} of patterns(dict)){const match=trimmed.match(regex);if(match){const captures=Object.fromEntries(keys.map((key,index)=>[key,match[index+1]]));return replacement.replace(/\{(\d+)\}/g,(_,key)=>captures[key]??'');}}return value;}

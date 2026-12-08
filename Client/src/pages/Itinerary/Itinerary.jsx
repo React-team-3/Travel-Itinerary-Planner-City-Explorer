@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import {useEffect, useState} from 'react';
 import { Link, useSearchParams } from 'react-router-dom'
 import { getAll as getAllTrips } from '../../services/tripService'
 import { getAll as getAllActivities } from '../../services/activityService'

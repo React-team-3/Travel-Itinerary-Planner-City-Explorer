@@ -1,4 +1,3 @@
-import React from 'react'
 import styles from './ActivityCard.module.css'
 
 // "09:30" -> "9:30 AM"

@@ -1,4 +1,3 @@
-import React from 'react'
 import styles from './GeneratedPlan.module.css'
 
 export default function GeneratedPlan() {

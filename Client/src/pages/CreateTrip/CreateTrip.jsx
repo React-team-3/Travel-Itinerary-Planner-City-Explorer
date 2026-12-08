@@ -1,4 +1,3 @@
-import React from 'react'
 import styles from './CreateTrip.module.css'
 
 export default function CreateTrip() {

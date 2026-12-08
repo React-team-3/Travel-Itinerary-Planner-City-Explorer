@@ -1,30 +1,32 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import {useEffect, useMemo, useState} from 'react';
 import { useNavigate } from 'react-router-dom'
 import styles from './DiscoverDestinations.module.css'
 import { getAll } from '../../services/destinationService'
 import { getFavorites, saveFavorites } from '../../services/favoriteService'
-import {
-  getCompareList,
-  saveCompareList,
-  clearCompareList,
-} from '../../services/compareService'
 import useDebounce from '../../hooks/useDebounce'
 import SearchBar from '../../components/SearchBar/SearchBar'
 import DestinationFilters from '../../components/DestinationFilters/DestinationFilters'
 import DestinationCard from '../../components/DestinationCard/DestinationCard'
+
+const COMPARE_KEY = 'tripcraft_compare'
 
 export default function DiscoverDestinations() {
   const navigate = useNavigate()
 
   const [destinations, setDestinations] = useState([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [selectedCountry, setSelectedCountry] = useState('')
   const [selectedPrice, setSelectedPrice] = useState('')
   const [selectedTag, setSelectedTag] = useState('')
   const [favoriteIds, setFavoriteIds] = useState([])
-  const [compareIds, setCompareIds] = useState(() => getCompareList())
+  const [compareIds, setCompareIds] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(COMPARE_KEY)) || []
+    } catch {
+      return []
+    }
+  })
   const [compareNotice, setCompareNotice] = useState('')
 
   const debouncedSearch = useDebounce(search, 300)
@@ -34,7 +36,6 @@ export default function DiscoverDestinations() {
 
     async function loadData() {
       try {
-        setError('')
         const [allDestinations, savedFavorites] = await Promise.all([
           getAll(),
           getFavorites(),
@@ -42,13 +43,6 @@ export default function DiscoverDestinations() {
         if (isMounted) {
           setDestinations(allDestinations || [])
           setFavoriteIds(savedFavorites || [])
-        }
-      } catch (err) {
-        console.error('Failed to load destinations:', err)
-        if (isMounted) {
-          setError(
-            'Something went wrong while loading destinations. Please try again.'
-          )
         }
       } finally {
         if (isMounted) {
@@ -98,11 +92,7 @@ export default function DiscoverDestinations() {
       : [...favoriteIds, id]
 
     setFavoriteIds(updated)
-    try {
-      await saveFavorites(updated)
-    } catch (err) {
-      console.error('Failed to update favorites:', err)
-    }
+    await saveFavorites(updated)
   }
 
   const handleToggleCompare = (id) => {
@@ -111,7 +101,7 @@ export default function DiscoverDestinations() {
     if (compareIds.includes(id)) {
       const updated = compareIds.filter((itemId) => itemId !== id)
       setCompareIds(updated)
-      saveCompareList(updated)
+      localStorage.setItem(COMPARE_KEY, JSON.stringify(updated))
       return
     }
 
@@ -122,13 +112,13 @@ export default function DiscoverDestinations() {
 
     const updated = [...compareIds, id]
     setCompareIds(updated)
-    saveCompareList(updated)
+    localStorage.setItem(COMPARE_KEY, JSON.stringify(updated))
   }
 
   const handleClearCompare = () => {
     setCompareIds([])
     setCompareNotice('')
-    clearCompareList()
+    localStorage.setItem(COMPARE_KEY, JSON.stringify([]))
   }
 
   const handleResetFilters = () => {
@@ -233,27 +223,13 @@ export default function DiscoverDestinations() {
           </div>
         )}
 
-        {!loading && !error && (
-          <p className={styles.resultsCount}>
-            Showing <strong>{filteredDestinations.length}</strong> of{' '}
-            <strong>{destinations.length}</strong> destinations
-          </p>
-        )}
+        <p className={styles.resultsCount}>
+          Showing <strong>{filteredDestinations.length}</strong> of{' '}
+          <strong>{destinations.length}</strong> destinations
+        </p>
 
         {loading ? (
           <div className={styles.stateBox}>Loading destinations...</div>
-        ) : error ? (
-          <div className={styles.stateBox}>
-            <h3 className={styles.emptyTitle}>Unable to load destinations</h3>
-            <p className={styles.emptyText}>{error}</p>
-            <button
-              type="button"
-              className={styles.primaryBtn}
-              onClick={() => window.location.reload()}
-            >
-              Try Again
-            </button>
-          </div>
         ) : filteredDestinations.length === 0 ? (
           <div className={styles.stateBox}>
             <h3 className={styles.emptyTitle}>No destinations found</h3>

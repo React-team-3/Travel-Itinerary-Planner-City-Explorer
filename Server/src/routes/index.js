@@ -1,3 +1,9 @@
+import { intelligenceRoutes } from "../modules/intelligence.js";
+import { globalJourneyRoutes } from "../modules/global-journey.js";
+import { workspaceRoutes } from "../modules/workspace.js";
+import { authRoutes } from "../modules/auth.js";
+import { tripRoutes } from "../modules/trips.js";
+import { exploreRoutes } from "../modules/explore.js";
 import { Router } from "express";
 import { sendSuccess } from "../utils/response.js";
 import { AppError } from "../utils/AppError.js";
@@ -27,5 +33,11 @@ export function createApiRouter(ctx) {
     sendSuccess(res, { status: "ok" });
   });
 
+  router.use(authRoutes(ctx));
+  router.use(tripRoutes(ctx));
+  router.use(exploreRoutes(ctx));
+  router.use("/global", globalJourneyRoutes(ctx));
+  router.use("/workspace", workspaceRoutes(ctx));
+  router.use("/intelligence", intelligenceRoutes(ctx));
   return router;
 }

@@ -1,39 +1,11 @@
-import React, { useEffect, useRef } from 'react'
-import { Marker, Tooltip } from 'react-leaflet'
-import L from 'leaflet'
-import styles from './MapMarker.module.css'
-import LocationPopup from '../LocationPopup/LocationPopup'
-
-export default function MapMarker({ place, isSelected, onSelect }) {
-  const markerRef = useRef(null)
-
-  const icon = L.divIcon({
-    className: styles.wrapper,
-    html: `<div class="${styles.pin} ${isSelected ? styles.selected : ''}"><span></span></div>`,
-    iconSize: [30, 40],
-    iconAnchor: [15, 40],
-    popupAnchor: [0, -40],
-    tooltipAnchor: [14, -24],
-  })
-
-  useEffect(() => {
-    if (isSelected) {
-      setTimeout(() => markerRef.current?.openPopup(), 1200)
-    }
-  }, [isSelected])
-
-  return (
-    <Marker
-      ref={markerRef}
-      position={place.position}
-      icon={icon}
-      eventHandlers={{ click: () => onSelect(place) }}
-    >
-      <Tooltip direction="right" permanent>
-        {place.name}
-      </Tooltip>
-
-      <LocationPopup place={place} />
-    </Marker>
-  )
+import {trText, useLocale} from "../../i18n/locale.js";
+import {useEffect, useMemo, useRef} from 'react';
+import {Marker} from 'react-leaflet';
+import L from 'leaflet';
+import LocationPopup from '../LocationPopup/LocationPopup';
+export default function MapMarker({place,number,selected,onSelect,onRoute}) {useLocale();
+  const ref=useRef(null);
+  const icon=useMemo(()=>L.divIcon({className:'tc-live-marker',html:`<span class="${selected?'is-selected':''} ${place.kind==='destination'?'is-destination':''}">${place.kind==='destination'?'&#9873;':Number(number)}</span>`,iconSize:[34,34],iconAnchor:[17,17],popupAnchor:[0,-18]}),[number,selected,place.kind]);
+  useEffect(()=>{if(selected)ref.current?.openPopup();},[selected]);
+  return <Marker ref={ref} position={place.position} icon={icon} title={trText(place.name)} eventHandlers={{click:()=>onSelect(place.id)}}><LocationPopup place={place} onRoute={onRoute}/></Marker>;
 }

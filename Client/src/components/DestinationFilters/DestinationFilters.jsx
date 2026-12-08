@@ -1,4 +1,3 @@
-import React from 'react'
 import styles from './DestinationFilters.module.css'
 
 const PRICE_LEVELS = [

@@ -1,4 +1,3 @@
-import React from 'react'
 import styles from './TripSummary.module.css'
 
 // Days between two "YYYY-MM-DD" dates, counting the first and the last day.

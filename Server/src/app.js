@@ -19,9 +19,9 @@ import { createApiRouter } from "./routes/index.js";
  * @param {object} [deps.emailProvider] EmailProvider
  * @param {boolean} [deps.rateLimit=true] enable the global per-IP limiter
  */
-export function createApp({ env, prisma, logger = console, storage, emailProvider, rateLimit = true }) {
+export function createApp({ env, prisma, logger = console, storage, emailProvider, rateLimit = true, workspaceProviders }) {
   const app = express();
-  const ctx = { env, prisma, logger, storage, emailProvider };
+  const ctx = { env, prisma, logger, storage, emailProvider, workspaceProviders: env.NODE_ENV === "test" ? workspaceProviders : undefined };
   app.locals.logger = logger;
 
   app.disable("x-powered-by");

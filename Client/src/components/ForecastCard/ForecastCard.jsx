@@ -1,4 +1,3 @@
-import React from 'react'
 import styles from './ForecastCard.module.css'
 import { getWeatherIcon, formatDay, formatDate } from '../../utils/weatherUtils'
 

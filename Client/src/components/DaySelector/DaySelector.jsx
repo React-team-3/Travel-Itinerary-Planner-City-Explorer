@@ -1,4 +1,3 @@
-import React from 'react'
 import styles from './DaySelector.module.css'
 
 // Day 1, Day 2, Day 3 ... as small tabs above the timeline.

@@ -1,4 +1,3 @@
-import React from 'react'
 import styles from './EditTrip.module.css'
 
 export default function EditTrip() {

@@ -1,4 +1,3 @@
-import React from 'react'
 import ActivityCard from '../ActivityCard/ActivityCard'
 import styles from './ActivityTimeline.module.css'
 

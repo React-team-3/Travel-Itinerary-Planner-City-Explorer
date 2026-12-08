@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import {useEffect, useState} from 'react';
 import styles from './Weather.module.css'
 import WeatherCard from '../../components/WeatherCard/WeatherCard'
 import ForecastCard from '../../components/ForecastCard/ForecastCard'
